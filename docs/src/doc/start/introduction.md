@@ -15,6 +15,6 @@ For background on the tools and languages:
 - [Godot's Step by step tutorial](https://docs.godotengine.org/en/stable/getting_started/step_by_step/index.html)
 - [Kotlin's Getting Started guide](https://kotlinlang.org/docs/getting-started.html)
 - [dev.java's Learn section](https://dev.java/learn/)
-- [Scala's Getting Started guide](https://docs.scala-lang.org/getting-started/index.html)
+- [Scala's Getting Started guide](https://docs.scala-lang.org/getting-started/)
 
 Next, install a JDK and the addon.
