@@ -5,6 +5,7 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
+import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 
 private const val MINIMUM_JDK_VERSION = 17
 private const val MINIMUM_SCALA_VERSION = "3.0.0"
@@ -27,16 +28,18 @@ fun Project.checkJdkVersionCompatibility() {
 
 fun Project.checkKotlinVersionCompatibility() {
     val kotlinPlugin = plugins.findPlugin(KotlinPluginWrapper::class.java)
-    val kotlinPluginVersion = detectedKotlinPluginVersion()
+    val declaredKotlinVersion = detectedKotlinPluginVersion()
+    // Gradle raises a declared version below the minimum to the one this plugin depends on, so the declared one goes first.
+    val kotlinPluginVersion = declaredKotlinVersion ?: resolvedKotlinBuildVersion()
 
-    logger.info("Kotlin plugin already applied: ${kotlinPlugin != null}; detected version: ${kotlinPluginVersion ?: "none"}")
+    logger.info("Kotlin plugin already applied: ${kotlinPlugin != null}; detected version: $kotlinPluginVersion")
 
     when {
-        kotlinPluginVersion != null && isVersionLowerThan(kotlinPluginVersion, KOTLIN_VERSION) -> throw IllegalArgumentException(
+        isVersionLowerThan(kotlinPluginVersion, KOTLIN_VERSION) -> throw IllegalArgumentException(
             "Detected Kotlin Gradle plugin version $kotlinPluginVersion, but Godot-JVM requires at least Kotlin $KOTLIN_VERSION."
         )
 
-        kotlinPlugin == null && kotlinPluginVersion == null -> {
+        kotlinPlugin == null && declaredKotlinVersion == null -> {
             pluginManager.apply(KotlinPluginWrapper::class.java)
         }
     }
@@ -75,4 +78,4 @@ fun Project.detectedKotlinPluginVersion(): String? = buildscript
     ?.firstOrNull { it.name == "org.jetbrains.kotlin.jvm.gradle.plugin" }
     ?.version
 
-fun Project.resolvedKotlinBuildVersion(): String = detectedKotlinPluginVersion() ?: KOTLIN_VERSION
+fun Project.resolvedKotlinBuildVersion(): String = getKotlinPluginVersion()
